@@ -938,8 +938,7 @@ nav.menu{display:none}
     </div>
   </div>
   <div class="drawer-foot">
-    <button class="btn btn-wa" onclick="sendWhats()"><svg><use href="#wa"/></svg> Finalizar pelo WhatsApp</button>
-    <small>Seu pedido vai pronto para o WhatsApp da Yartes. Nenhum pagamento é feito aqui: a confirmação é feita por lá.</small>
+    <button class="btn btn-wa" onclick="sendWhats()"><svg><use href="#wa"/></svg> Confirmar pedido</button>
   </div>
 </aside>
 
@@ -1323,7 +1322,7 @@ function updateCart(){
       <div>
         <b>${esc(c.name)}</b>
         <small>${esc(c.cat)}${c.finish ? ' · Linha ' + esc(c.finish) : ''}${c.optStr ? ' · ' + esc(c.optStr) : ''}</small>
-        <small>${c.price != null ? money(c.price) + ' × ' + c.qty + ' = <b style="font-family:Montserrat;font-size:.78rem">' + money(c.price * c.qty) + '</b>' : 'Valor sob consulta'}</small>
+        <small>${c.price != null ? money(c.price) + ' × ' + c.qty + ' = <b style="font-family:Montserrat;font-size:.78rem">' + money(c.price * c.qty) + '</b>' : 'Valor combinado no WhatsApp'}</small>
       </div>
       <div class="qty"><button onclick="changeQty(${i},-1)" aria-label="Menos">−</button><span>${c.qty}</span><button onclick="changeQty(${i},1)" aria-label="Mais">+</button></div>
       <button class="rm" onclick="removeItem(${i})">remover</button>
@@ -1331,9 +1330,9 @@ function updateCart(){
   const t = totals();
   $('#cartTotal').innerHTML = `
     <div class="total-box">
-      <div class="row"><span>Total estimado</span><b>${money(t.total)}</b></div>
-      ${t.ask ? `<small>+ ${t.ask} item(ns) com valor sob consulta</small>` : ''}
-      <small>Os valores finais, frete e prazo são confirmados com você no WhatsApp.</small>
+      ${t.total>0 ? `<div class="row"><span>Total estimado</span><b>${money(t.total)}</b></div>` : ''}
+      ${t.ask ? `<small>${t.total>0 ? '+ ' : ''}${t.ask} item(ns) com valor combinado no WhatsApp</small>` : ''}
+      <small>Valores finais, frete e prazo são combinados com você no WhatsApp.</small>
     </div>`;
 }
 function openCart(){ $('#drawer').classList.add('open'); $('#overlay').classList.add('open'); }
@@ -1349,22 +1348,22 @@ function sendWhats(){
   const notes = $('#fNotes').value.trim();
   if(!cart.length && !notes){ toast('Adicione um item à sacola ou conte sua ideia 💕'); return; }
 
-  let msg = `Olá, Yartes! ${name ? 'Aqui é ' + name + '. ' : ''}Quero fazer um pedido 💕\n`;
+  let msg = `Olá, Yartes! ${name ? 'Aqui é ' + name + '. ' : ''}Gostaria de fazer um pedido 💕\n`;
   if(cart.length){
     msg += `\n*Meu pedido:*\n`;
     cart.forEach(c => {
       const det = [c.finish ? 'Linha ' + c.finish : '', c.optStr].filter(Boolean).join('; ');
-      const val = c.price != null ? ` × ${money(c.price)} = ${money(c.price * c.qty)}` : ' — valor sob consulta';
-      msg += `• ${c.name}${det ? ' (' + det + ')' : ''} — ${c.qty} un${val}\n`;
+      const val = c.price != null ? ` × ${money(c.price)} = ${money(c.price * c.qty)}` : '';
+      msg += `• ${c.name}${det ? ' (' + det + ')' : ''}: ${c.qty} un${val}\n`;
     });
     const t = totals();
-    msg += `\n*Total estimado:* ${money(t.total)}${t.ask ? ' (+ itens sob consulta)' : ''}`;
+    if(t.total > 0) msg += `\n*Total estimado${t.ask ? ' dos itens com valor definido' : ''}:* ${money(t.total)}`;
   }
   if(theme)    msg += `\n*Ocasião/tema:* ${theme}`;
   if(date)     msg += `\n*Data/prazo:* ${date}`;
   if(delivery) msg += `\n*Entrega:* ${delivery}`;
   if(notes)    msg += `\n*Minha ideia:* ${notes}`;
-  msg += `\n\nAguardo a confirmação do pedido, valores e prazo. Vou enviar as imagens de referência por aqui. Obrigada!`;
+  msg += `\n\nPodemos conversar sobre os detalhes, valores e prazo? Vou enviar por aqui as imagens de referência. Desde já, obrigado(a)!`;
   window.open(waLink(msg), '_blank', 'noopener');
 }
 document.addEventListener('click', e => {
